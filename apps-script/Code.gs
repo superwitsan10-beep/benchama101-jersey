@@ -18,6 +18,10 @@ const MODEL_NAMES = { FANCLUB: 'FANCLUB JERSEY', PLAYER: 'PLAYER JERSEY', GOALKE
 const SIZES = ['SS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL'];
 const SHIP_FEE = 50;
 
+// ปิดรับพรีออเดอร์: true = ไม่รับออเดอร์ใหม่ทันที · หลังเวลานี้ไม่รับออเดอร์ใหม่เช่นกัน (เวลาไทย)
+const ORDERS_CLOSED = true;
+const ORDER_DEADLINE = '2026-11-30T23:59:59+07:00';
+
 const ORDERS_SHEET = 'Orders';
 const ITEMS_SHEET = 'Items';
 const ORDER_HEADERS = ['เลขออเดอร์','วันเวลา','สถานะ','ชื่อ-นามสกุล','เบอร์โทร','การรับสินค้า','ที่อยู่','อำเภอ/เขต','จังหวัด','รหัสไปรษณีย์','หมายเหตุ','รายการเสื้อ','จำนวนตัว','ค่าเสื้อ','ค่าจัดส่ง','ยอดรวม','ลิงก์สลิป'];
@@ -45,6 +49,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const data = JSON.parse(e.postData.contents);
+    if (ORDERS_CLOSED || new Date() > new Date(ORDER_DEADLINE)) throw new Error('ปิดรับพรีออเดอร์แล้ว');
     const clean = validate_(data); // โยน error ถ้าข้อมูลไม่ครบ
 
     lock.waitLock(30000); // กันเลขออเดอร์ซ้ำเวลาสั่งพร้อมกัน
