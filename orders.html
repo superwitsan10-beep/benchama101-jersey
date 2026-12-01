@@ -160,18 +160,19 @@ h2{margin:0;font-family:Kanit,sans-serif;font-weight:600;font-size:18px}
       <span class="muted" id="updated"></span>
     </div>
     <div class="toolbar">
-      <label class="search"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ค้นหาชื่อหรือเลขออเดอร์</span>
+      <label class="search"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ค้นหาชื่อ เบอร์มือถือ หรือเลขออเดอร์</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="ค้นหาชื่อ หรือเลขออเดอร์" autocomplete="off">
+        <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์มือถือ หรือเลขออเดอร์" autocomplete="off">
       </label>
       <div class="chips" id="chips" role="group" aria-label="กรองตามสถานะ"></div>
     </div>
+    <div class="muted" id="phoneMsg" role="status" aria-live="polite" hidden></div>
     <div class="err" id="err" hidden></div>
     <div class="list" id="list" role="table" aria-label="รายชื่อผู้สั่ง">
       <div class="lh" role="row"><span role="columnheader">เลขออเดอร์</span><span role="columnheader">ชื่อ</span><span role="columnheader">เสื้อ</span><span role="columnheader">รับสินค้า</span><span role="columnheader">สถานะ</span></div>
       <div id="rows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     </div>
-    <p class="muted" style="margin:0">ชื่อแสดงแบบย่อเพื่อความเป็นส่วนตัว · ดูรายละเอียดออเดอร์ของตัวเองได้ที่ <a href="./#status" style="color:var(--red-text)">เช็กสถานะ</a> ด้วยเบอร์มือถือที่ใช้สั่ง</p>
+    <p class="muted" style="margin:0">ชื่อแสดงแบบย่อ และไม่แสดงเบอร์มือถือเพื่อความเป็นส่วนตัว · ดูรายละเอียดออเดอร์ของตัวเองได้ที่ <a href="./#status" style="color:var(--red-text)">เช็กสถานะ</a> ด้วยเบอร์มือถือที่ใช้สั่ง</p>
   </section>
 </main>
 
@@ -204,15 +205,18 @@ $('stages').innerHTML=STAGES.map(([t,d],i)=>{
 }).join('');
 $('stageNow').textContent='ขั้นที่ '+CURRENT_STAGE+' จาก '+STAGES.length+' · '+STAGES[CURRENT_STAGE-1][0];
 
-let all=[], filter='ทั้งหมด';
+let all=[], filter='ทั้งหมด', phoneHits=null; // phoneHits: Set ของเลขออเดอร์จากการค้นด้วยเบอร์
+const isPhone=q=>/^0\d{8,9}$/.test(q.replace(/[\s-]/g,''));
 function render(){
   const q=$('q').value.trim().toLowerCase();
-  const list=all.filter(o=>(filter==='ทั้งหมด'||o.status===filter)&&(!q||o.name.toLowerCase().includes(q)||o.no.toLowerCase().includes(q)));
+  const byPhone=isPhone(q);
+  const list=all.filter(o=>(filter==='ทั้งหมด'||o.status===filter)&&(
+    !q ? true : byPhone ? !!(phoneHits&&phoneHits.has(o.no)) : (o.name.toLowerCase().includes(q)||o.no.toLowerCase().includes(q))));
   $('shown').textContent=`(${list.length})`;
   $('rows').innerHTML=list.length?list.map(o=>{
     const it=Object.keys(o.items||{}).map(k=>`<span>${esc(MODEL_LABEL[k]||k)} ×${o.items[k]}</span>`).join('')||`<span>${o.qty} ตัว</span>`;
     return `<div class="row" role="row"><span class="no" role="cell" data-dl="· ${esc(o.delivery||'')}">${esc(o.no)}</span><span class="nm" role="cell">${esc(o.name)}</span><span class="it" role="cell">${it}</span><span class="dl" role="cell">${esc(o.delivery||'-')}</span><span class="st" role="cell"><span class="badge ${badgeClass(o.status)}">${esc(o.status)}</span></span></div>`;
-  }).join(''):`<div class="empty">ไม่พบรายชื่อที่ตรงกับการค้นหา</div>`;
+  }).join(''):`<div class="empty">${isPhone(q)&&phoneHits===null?'กำลังค้นหาด้วยเบอร์มือถือ…':'ไม่พบรายชื่อที่ตรงกับการค้นหา'}</div>`;
 }
 function renderChips(){
   const counts={}; all.forEach(o=>counts[o.status]=(counts[o.status]||0)+1);
@@ -229,7 +233,24 @@ function renderKpis(){
   $('kWait').textContent=live.filter(o=>o.status==='รอตรวจสอบสลิป').length;
 }
 $('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; renderChips(); render(); });
-$('q').addEventListener('input',render);
+/* ค้นด้วยเบอร์: ถามเซิร์ฟเวอร์ว่าเบอร์นี้มีออเดอร์ไหนบ้าง (เบอร์ไม่ถูกส่งมาในรายชื่อ และไม่แสดงบนหน้า) */
+let phoneTimer, phoneSeq=0;
+$('q').addEventListener('input',()=>{
+  const q=$('q').value.trim(); clearTimeout(phoneTimer); phoneHits=null; $('phoneMsg').hidden=true;
+  if(!isPhone(q)){ render(); return; }
+  render();
+  const my=++phoneSeq;
+  phoneTimer=setTimeout(async()=>{
+    try{
+      const r=await fetch(API_URL+'?phone='+encodeURIComponent(q.replace(/\D/g,'')));
+      const j=await r.json(); if(my!==phoneSeq) return;
+      phoneHits=new Set(j.ok?(j.orders||[]).map(o=>o.orderNo):[]);
+      $('phoneMsg').textContent=phoneHits.size?`พบ ${phoneHits.size} ออเดอร์ของเบอร์นี้ (เบอร์มือถือไม่แสดงบนหน้าเพื่อความเป็นส่วนตัว)`:'ไม่พบออเดอร์ของเบอร์นี้';
+      $('phoneMsg').hidden=false;
+    }catch(e){ if(my!==phoneSeq) return; phoneHits=new Set(); $('phoneMsg').textContent='ค้นหาด้วยเบอร์ไม่สำเร็จ กรุณาลองใหม่'; $('phoneMsg').hidden=false; }
+    render();
+  },400);
+});
 
 async function load(){
   try{
