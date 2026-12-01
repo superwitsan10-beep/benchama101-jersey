@@ -273,6 +273,7 @@ details pre{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.4)
 .top-r{display:flex;align-items:center;gap:10px}
 @media (max-width:460px){.top-r .tag{display:none}}
 .badge.ok{color:#BBF7D0;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35)}
+.badge.prod{color:#FED7AA;background:rgba(249,115,22,.14);border-color:rgba(249,115,22,.38)}
 .badge.ship{color:#BFDBFE;background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.35)}
 .badge.bad{color:#FECACA;background:rgba(229,37,31,.18);border-color:rgba(229,37,31,.45)}
 .timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
@@ -968,8 +969,8 @@ $('restart').addEventListener('click',()=>{
 });
 
 /* STATUS */
-const ST_FLOW = {'รอตรวจสอบสลิป':0,'ชำระแล้ว':1,'จัดส่งแล้ว':2,'รับสินค้าแล้ว':2};
-function badgeClass(st){ return st==='ชำระแล้ว'?'ok':(st==='จัดส่งแล้ว'||st==='รับสินค้าแล้ว')?'ship':(st==='สลิปไม่ถูกต้อง'||st==='ยกเลิก')?'bad':''; }
+const ST_FLOW = {'รอตรวจสอบสลิป':0,'ชำระแล้ว':1,'กำลังผลิต':2,'จัดส่งแล้ว':3,'รับสินค้าแล้ว':3};
+function badgeClass(st){ return st==='ชำระแล้ว'?'ok':st==='กำลังผลิต'?'prod':(st==='จัดส่งแล้ว'||st==='รับสินค้าแล้ว')?'ship':(st==='สลิปไม่ถูกต้อง'||st==='ยกเลิก')?'bad':''; }
 function showStatus(prefill){
   [1,2,3,4].forEach(i=>$('s'+i).hidden=true); $('steps').hidden=true; $('sStatus').hidden=false;
   if(prefill){ $('stPhone').value=prefill.phone||''; }
@@ -979,9 +980,9 @@ function showStatus(prefill){
 function statusCard(o){
   const st=o.status||'รอตรวจสอบสลิป';
   const last=o.delivery==='จัดส่ง'?'จัดส่งแล้ว':'รับสินค้าแล้ว';
-  const stages=[['รอตรวจสอบสลิป','ผู้จัดกำลังตรวจสอบการโอนเงิน'],['ชำระแล้ว','ยืนยันการชำระเงินแล้ว รอผลิตเสื้อ'],[last,o.delivery==='จัดส่ง'?'ส่งพัสดุแล้ว':'รับเสื้อที่งานเรียบร้อย']];
+  const stages=[['รอตรวจสอบสลิป','ผู้จัดกำลังตรวจสอบการโอนเงิน'],['ชำระแล้ว','ยืนยันการชำระเงินแล้ว รอผลิตเสื้อ'],['กำลังผลิต','โรงงานกำลังผลิตเสื้อ'],[last,o.delivery==='จัดส่ง'?'ส่งพัสดุแล้ว':'รับเสื้อที่งานเรียบร้อย']];
   const cur=ST_FLOW[st];
-  const tl=cur===undefined?'':`<ol class="timeline">${stages.map(([t,d],i)=>`<li class="${i<cur||(i===cur&&i===2)?'done':(i===cur?'now':'')}"><span class="d">${i<cur||(i===cur&&i===2)?'✓':i+1}</span><span class="t"><b>${t}</b><span class="hint">${d}</span></span></li>`).join('')}</ol>`;
+  const tl=cur===undefined?'':`<ol class="timeline">${stages.map(([t,d],i)=>`<li class="${i<cur||(i===cur&&i===3)?'done':(i===cur?'now':'')}"><span class="d">${i<cur||(i===cur&&i===3)?'✓':i+1}</span><span class="t"><b>${t}</b><span class="hint">${d}</span></span></li>`).join('')}</ol>`;
   const alert=st==='สลิปไม่ถูกต้อง'?'<div class="alert">สลิปไม่ผ่านการตรวจสอบ กรุณาติดต่อผู้จัดพร้อมแจ้งเลขออเดอร์</div>':st==='ยกเลิก'?'<div class="alert">ออเดอร์นี้ถูกยกเลิกแล้ว หากมีข้อสงสัยกรุณาติดต่อผู้จัด</div>':'';
   return `<div class="card">
     <div class="row"><div><span class="hint">เลขออเดอร์</span><h2 class="disp" style="font-size:24px">${esc(o.orderNo)}</h2></div><span class="badge ${badgeClass(st)}">${esc(st)}</span></div>

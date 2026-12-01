@@ -113,6 +113,7 @@ h2{margin:0;font-family:Kanit,sans-serif;font-weight:600;font-size:18px}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;white-space:nowrap;color:#FDE68A;background:rgba(234,179,8,.14);border:1px solid rgba(234,179,8,.3)}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .badge.ok{color:#BBF7D0;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35)}
+.badge.prod{color:#FED7AA;background:rgba(249,115,22,.14);border-color:rgba(249,115,22,.38)}
 .badge.ship{color:#BFDBFE;background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.35)}
 .badge.bad{color:#FECACA;background:rgba(229,37,31,.18);border-color:rgba(229,37,31,.45)}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
@@ -150,8 +151,8 @@ h2{margin:0;font-family:Kanit,sans-serif;font-weight:600;font-size:18px}
   <section class="kpis" aria-label="ภาพรวม">
     <div class="kpi hl"><span>ออเดอร์ที่ชำระแล้ว</span><b id="kOrders">–</b><small>ออเดอร์</small></div>
     <div class="kpi"><span>เสื้อที่ชำระแล้ว</span><b id="kShirts">–</b><small>ตัว</small></div>
-    <div class="kpi"><span>จัดส่งแล้ว</span><b id="kShip">–</b><small>ออเดอร์</small></div>
-    <div class="kpi"><span>รับสินค้าแล้ว</span><b id="kGot">–</b><small>ออเดอร์</small></div>
+    <div class="kpi"><span>กำลังผลิต</span><b id="kProd">–</b><small>ออเดอร์</small></div>
+    <div class="kpi"><span>จัดส่ง / รับสินค้าแล้ว</span><b id="kDone">–</b><small>ออเดอร์</small></div>
   </section>
 
   <section aria-labelledby="lsTitle" style="display:flex;flex-direction:column;gap:12px">
@@ -193,9 +194,9 @@ const REFRESH_MS = 60000;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STATUS_ORDER=['ชำระแล้ว','จัดส่งแล้ว','รับสินค้าแล้ว'];
+const STATUS_ORDER=['ชำระแล้ว','กำลังผลิต','จัดส่งแล้ว','รับสินค้าแล้ว'];
 const PAID=new Set(STATUS_ORDER); // แสดงเฉพาะออเดอร์ที่ชำระเงินแล้ว
-const badgeClass=st=>st==='ชำระแล้ว'?'ok':(st==='จัดส่งแล้ว'||st==='รับสินค้าแล้ว')?'ship':(st==='สลิปไม่ถูกต้อง'||st==='ยกเลิก')?'bad':'';
+const badgeClass=st=>st==='ชำระแล้ว'?'ok':st==='กำลังผลิต'?'prod':(st==='จัดส่งแล้ว'||st==='รับสินค้าแล้ว')?'ship':(st==='สลิปไม่ถูกต้อง'||st==='ยกเลิก')?'bad':'';
 const MODEL_LABEL={FANCLUB:'FANCLUB',PLAYER:'PLAYER',GOALKEEPER:'GOALKEEPER'};
 
 /* stage tracker */
@@ -227,8 +228,8 @@ function renderChips(){
 function renderKpis(){
   $('kOrders').textContent=all.length;
   $('kShirts').textContent=all.reduce((s,o)=>s+(o.qty||0),0);
-  $('kShip').textContent=all.filter(o=>o.status==='จัดส่งแล้ว').length;
-  $('kGot').textContent=all.filter(o=>o.status==='รับสินค้าแล้ว').length;
+  $('kProd').textContent=all.filter(o=>o.status==='กำลังผลิต').length;
+  $('kDone').textContent=all.filter(o=>o.status==='จัดส่งแล้ว'||o.status==='รับสินค้าแล้ว').length;
 }
 $('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; renderChips(); render(); });
 /* ค้นด้วยเบอร์: ถามเซิร์ฟเวอร์ว่าเบอร์นี้มีออเดอร์ไหนบ้าง (เบอร์ไม่ถูกส่งมาในรายชื่อ และไม่แสดงบนหน้า) */
