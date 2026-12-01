@@ -167,16 +167,19 @@ function fixItemsStatus() {
 /* ===================== หน้าประกาศรายชื่อ (สาธารณะ) ===================== */
 /**
  * GET ?list=1 → รายชื่อผู้สั่งทั้งหมดสำหรับหน้า orders.html
- * ส่งออกเฉพาะ เลขออเดอร์ / ชื่อแบบย่อ (นามสกุลเหลืออักษรแรก) / จำนวนเสื้อแต่ละแบบ / การรับสินค้า / สถานะ
+ * เฉพาะออเดอร์ที่ชำระแล้ว · ส่งออกเฉพาะ เลขออเดอร์ / ชื่อแบบย่อ (นามสกุลเหลืออักษรแรก) / จำนวนเสื้อแต่ละแบบ / การรับสินค้า / สถานะ
  * ไม่ส่งเบอร์โทร ที่อยู่ สลิป หรือชื่อบนเสื้อ · แคชไว้ 60 วินาที
  */
+const PAID_PUBLIC = ['ชำระแล้ว', 'จัดส่งแล้ว', 'รับสินค้าแล้ว'];
+
 function publicList_() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('public_list_v1');
+  const hit = cache.get('public_list_v2');
   if (hit) return JSON.parse(hit);
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const rows = ss.getSheetByName(ORDERS_SHEET).getDataRange().getDisplayValues().slice(1).filter(r => r[0]);
+  // แสดงเฉพาะออเดอร์ที่ชำระเงินแล้ว (ชื่อของคนที่ยังไม่ชำระจะไม่ถูกส่งออกไปเลย)
+  const rows = ss.getSheetByName(ORDERS_SHEET).getDataRange().getDisplayValues().slice(1).filter(r => r[0] && PAID_PUBLIC.indexOf(r[2]) !== -1);
   const keyByName = {};
   Object.keys(MODEL_NAMES).forEach(k => keyByName[MODEL_NAMES[k]] = k);
   const models = {};
@@ -198,7 +201,7 @@ function publicList_() {
     status: r[2] || 'รอตรวจสอบสลิป'
   }));
   const out = { ok: true, updated: new Date().toISOString(), orders };
-  try { cache.put('public_list_v1', JSON.stringify(out), 60); } catch (err) {}
+  try { cache.put('public_list_v2', JSON.stringify(out), 60); } catch (err) {}
   return out;
 }
 
