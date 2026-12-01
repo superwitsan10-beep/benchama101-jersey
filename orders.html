@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายชื่อผู้สั่งพรีออเดอร์ · BENCHAMA101 Jersey</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;0,700;0,800;1,800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090B; --surface:#121215; --surface2:#18181C; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --text:#FAFAFA; --muted:#A1A1AA; --soft:#D4D4D8;
+  --red:#E5251F; --red-hi:#FF3B30; --red-text:#FF5A52; --red-tint:rgba(229,37,31,.14);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Thai',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(229,37,31,.22),transparent 60%),repeating-linear-gradient(115deg,rgba(229,37,31,.05) 0 70px,transparent 70px 210px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 40%,transparent 85%);mask-image:linear-gradient(to bottom,#000 0,#000 40%,transparent 85%)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--red-hi);outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(9,9,11,.75);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px}
+.brand{font-family:Kanit,sans-serif;font-weight:800;font-style:italic;font-size:20px;display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;white-space:nowrap}
+.brand img{width:36px;height:36px;object-fit:contain}
+.brand em{color:var(--red-hi)}
+.navbtn{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font-size:14px;display:flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+@media (max-width:460px){.brand{font-size:17px}.brand em{display:none}}
+
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:24px 20px 60px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-family:Kanit,sans-serif;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--red-text)}
+h1{margin:4px 0 0;font-family:Kanit,sans-serif;font-weight:700;font-size:clamp(26px,5vw,36px);line-height:1.2}
+h2{margin:0;font-family:Kanit,sans-serif;font-weight:600;font-size:18px}
+.card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:20px}
+.muted{color:var(--muted);font-size:13.5px}
+
+/* stage tracker */
+.stages{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.stages li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 4px}
+.stages li::before{content:"";position:absolute;top:17px;right:50%;width:100%;height:3px;background:var(--line2)}
+.stages li:first-child::before{display:none}
+.stages .dot{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line2);color:var(--muted);font-family:Kanit,sans-serif;font-weight:600}
+.stages b{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.3}
+.stages small{font-size:12px;color:var(--muted)}
+.stages li.done::before,.stages li.now::before{background:var(--red)}
+.stages li.done .dot{background:var(--red);border-color:var(--red);color:#fff}
+.stages li.done b{color:var(--soft)}
+.stages li.now .dot{background:var(--text);color:var(--bg);border-color:var(--text);box-shadow:0 0 0 7px rgba(229,37,31,.28)}
+.stages li.now b{color:var(--text)}
+.stages li.now small{color:var(--red-text);font-weight:600}
+@media (max-width:640px){
+  .stages{grid-template-columns:1fr;gap:0}
+  .stages li{flex-direction:row;text-align:left;gap:14px;padding:0 0 18px}
+  .stages li:last-child{padding-bottom:0}
+  .stages li::before{top:auto;bottom:-2px;right:auto;left:17px;width:3px;height:calc(100% - 34px);transform:translateY(0)}
+  .stages li:first-child::before{display:block}
+  .stages li:last-child::before{display:none}
+  .stages li > span:last-child{display:flex;flex-direction:column;gap:2px}
+  .stages li::before{top:38px;bottom:2px;height:auto}
+  .stages li.done::before{background:var(--red)}
+  .stages li.now::before{background:var(--line2)}
+}
+@media (min-width:641px){.stages li > span:last-child{display:flex;flex-direction:column;gap:2px}}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi b{font-family:Kanit,sans-serif;font-weight:700;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi small{font-size:12px;color:var(--muted)}
+.kpi.hl{background:linear-gradient(120deg,rgba(229,37,31,.28),rgba(229,37,31,.08));border-color:rgba(255,90,82,.4)}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.35);padding:0 16px 0 44px;font-size:16px}
+.search input::placeholder{color:#8B8B94}
+.search input:focus{outline:none;border-color:var(--red-hi);box-shadow:0 0 0 4px rgba(229,37,31,.22)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--soft);font-size:13px;display:flex;align-items:center;gap:6px}
+.chips button i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.chips button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+.chips button[aria-pressed="true"] i{color:#52525B}
+
+/* list */
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface)}
+.lh,.row{display:grid;grid-template-columns:110px minmax(0,1.3fr) minmax(0,1.6fr) 100px 150px;gap:12px;align-items:center;padding:12px 18px}
+.lh{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--line2)}
+.row{border-top:1px solid var(--line);font-size:14.5px}
+.row:first-of-type{border-top:0}
+.row .no{font-family:Kanit,sans-serif;font-weight:600;font-variant-numeric:tabular-nums;color:var(--soft)}
+.row .nm{font-weight:600}
+.row .it{display:flex;flex-wrap:wrap;gap:5px}
+.row .it span{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line2);white-space:nowrap}
+.row .dl{color:var(--muted);font-size:13.5px}
+@media (max-width:760px){
+  .lh{display:none}
+  .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm st" "no no" "it it";gap:6px 10px;padding:14px 16px}
+  .row .nm{grid-area:nm}.row .st{grid-area:st;justify-self:end}
+  .row .no{grid-area:no;font-size:13px;font-weight:500;color:var(--muted)}
+  .row .no::after{content:attr(data-dl);margin-left:8px}
+  .row .it{grid-area:it}.row .dl{display:none}
+}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;white-space:nowrap;color:#FDE68A;background:rgba(234,179,8,.14);border:1px solid rgba(234,179,8,.3)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.ok{color:#BBF7D0;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35)}
+.badge.ship{color:#BFDBFE;background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.35)}
+.badge.bad{color:#FECACA;background:rgba(229,37,31,.18);border-color:rgba(229,37,31,.45)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.btn{height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:0 10px 24px rgba(229,37,31,.3)}
+.btn.ghost{background:transparent;border:1px solid var(--line2);box-shadow:none;color:var(--text)}
+.skel{height:56px;border-top:1px solid var(--line);background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.err{padding:14px 16px;border-radius:14px;background:rgba(229,37,31,.12);border:1px solid rgba(229,37,31,.45);color:#FECACA;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./"><img src="img/logo.png" alt="ตรา BENCHAMA101" width="36" height="36">BENCHAMA101 <em>PRE-ORDER</em></a>
+    <a class="navbtn" href="./#status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>เช็กสถานะ</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div>
+    <div class="eyebrow">OFFICIAL 2026/27 · ปิดรับพรีออเดอร์แล้ว</div>
+    <h1>รายชื่อผู้สั่งพรีออเดอร์</h1>
+  </div>
+
+  <section class="card" aria-labelledby="stTitle">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+      <h2 id="stTitle">ตอนนี้อยู่ขั้นไหนแล้ว</h2>
+      <span class="muted" id="stageNow"></span>
+    </div>
+    <ol class="stages" id="stages"></ol>
+  </section>
+
+  <section class="kpis" aria-label="ภาพรวม">
+    <div class="kpi hl"><span>ออเดอร์ทั้งหมด</span><b id="kOrders">–</b><small>ไม่รวมที่ยกเลิก</small></div>
+    <div class="kpi"><span>เสื้อทั้งหมด</span><b id="kShirts">–</b><small>ตัว</small></div>
+    <div class="kpi"><span>ชำระเงินแล้ว</span><b id="kPaid">–</b><small id="kPaidPct">ออเดอร์</small></div>
+    <div class="kpi"><span>รอตรวจสอบสลิป</span><b id="kWait">–</b><small>ออเดอร์</small></div>
+  </section>
+
+  <section aria-labelledby="lsTitle" style="display:flex;flex-direction:column;gap:12px">
+    <div class="foot">
+      <h2 id="lsTitle">รายชื่อทั้งหมด <span class="muted" id="shown"></span></h2>
+      <span class="muted" id="updated"></span>
+    </div>
+    <div class="toolbar">
+      <label class="search"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ค้นหาชื่อ เบอร์มือถือ หรือเลขออเดอร์</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์มือถือ หรือเลขออเดอร์" autocomplete="off">
+      </label>
+      <div class="chips" id="chips" role="group" aria-label="กรองตามสถานะ"></div>
+    </div>
+    <div class="muted" id="phoneMsg" role="status" aria-live="polite" hidden></div>
+    <div class="err" id="err" hidden></div>
+    <div class="list" id="list" role="table" aria-label="รายชื่อผู้สั่ง">
+      <div class="lh" role="row"><span role="columnheader">เลขออเดอร์</span><span role="columnheader">ชื่อ</span><span role="columnheader">เสื้อ</span><span role="columnheader">รับสินค้า</span><span role="columnheader">สถานะ</span></div>
+      <div id="rows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </div>
+    <p class="muted" style="margin:0">ชื่อแสดงแบบย่อ และไม่แสดงเบอร์มือถือเพื่อความเป็นส่วนตัว · ดูรายละเอียดออเดอร์ของตัวเองได้ที่ <a href="./#status" style="color:var(--red-text)">เช็กสถานะ</a> ด้วยเบอร์มือถือที่ใช้สั่ง</p>
+  </section>
+</main>
+
+<script>
+(function(){
+/* ===== ตั้งค่า ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzEo7OMlW_j7lcUMmZ7-jUrhBFkKfLA_W2nSH-re9K3S_Y7k2QrVS-d1JpF0XkbRg8Z/exec';
+/* ขั้นตอนภาพรวมของโครงการ · CURRENT_STAGE = ลำดับขั้นปัจจุบัน (เริ่มที่ 1) แก้ตัวเลขนี้เมื่อขยับไปขั้นถัดไป */
+const STAGES = [
+  ['ปิดรับพรีออเดอร์', '30 พ.ย. 2569'],
+  ['ตรวจสอบการชำระเงิน', 'ธ.ค. 2569'],
+  ['ผลิตเสื้อ', 'ธ.ค. 2569'],
+  ['จัดส่งเสื้อ', '22–23 ธ.ค. 2569'],
+  ['รับที่งาน', '26 ธ.ค. 2569']
+];
+const CURRENT_STAGE = 2;
+const REFRESH_MS = 60000;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS_ORDER=['รอตรวจสอบสลิป','ชำระแล้ว','จัดส่งแล้ว','รับสินค้าแล้ว','สลิปไม่ถูกต้อง','ยกเลิก'];
+const badgeClass=st=>st==='ชำระแล้ว'?'ok':(st==='จัดส่งแล้ว'||st==='รับสินค้าแล้ว')?'ship':(st==='สลิปไม่ถูกต้อง'||st==='ยกเลิก')?'bad':'';
+const MODEL_LABEL={FANCLUB:'FANCLUB',PLAYER:'PLAYER',GOALKEEPER:'GOALKEEPER'};
+
+/* stage tracker */
+$('stages').innerHTML=STAGES.map(([t,d],i)=>{
+  const n=i+1, cls=n<CURRENT_STAGE?'done':(n===CURRENT_STAGE?'now':'');
+  const dot=n<CURRENT_STAGE?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':n;
+  return `<li class="${cls}"${n===CURRENT_STAGE?' aria-current="step"':''}><span class="dot">${dot}</span><span><b>${esc(t)}</b><small>${n===CURRENT_STAGE?'กำลังดำเนินการ · ':''}${esc(d)}</small></span></li>`;
+}).join('');
+$('stageNow').textContent='ขั้นที่ '+CURRENT_STAGE+' จาก '+STAGES.length+' · '+STAGES[CURRENT_STAGE-1][0];
+
+let all=[], filter='ทั้งหมด', phoneHits=null; // phoneHits: Set ของเลขออเดอร์จากการค้นด้วยเบอร์
+const isPhone=q=>/^0\d{8,9}$/.test(q.replace(/[\s-]/g,''));
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const byPhone=isPhone(q);
+  const list=all.filter(o=>(filter==='ทั้งหมด'||o.status===filter)&&(
+    !q ? true : byPhone ? !!(phoneHits&&phoneHits.has(o.no)) : (o.name.toLowerCase().includes(q)||o.no.toLowerCase().includes(q))));
+  $('shown').textContent=`(${list.length})`;
+  $('rows').innerHTML=list.length?list.map(o=>{
+    const it=Object.keys(o.items||{}).map(k=>`<span>${esc(MODEL_LABEL[k]||k)} ×${o.items[k]}</span>`).join('')||`<span>${o.qty} ตัว</span>`;
+    return `<div class="row" role="row"><span class="no" role="cell" data-dl="· ${esc(o.delivery||'')}">${esc(o.no)}</span><span class="nm" role="cell">${esc(o.name)}</span><span class="it" role="cell">${it}</span><span class="dl" role="cell">${esc(o.delivery||'-')}</span><span class="st" role="cell"><span class="badge ${badgeClass(o.status)}">${esc(o.status)}</span></span></div>`;
+  }).join(''):`<div class="empty">${isPhone(q)&&phoneHits===null?'กำลังค้นหาด้วยเบอร์มือถือ…':'ไม่พบรายชื่อที่ตรงกับการค้นหา'}</div>`;
+}
+function renderChips(){
+  const counts={}; all.forEach(o=>counts[o.status]=(counts[o.status]||0)+1);
+  const keys=['ทั้งหมด'].concat(STATUS_ORDER.filter(s=>counts[s]));
+  $('chips').innerHTML=keys.map(k=>`<button type="button" data-f="${esc(k)}" aria-pressed="${k===filter}">${esc(k)} <i>${k==='ทั้งหมด'?all.length:counts[k]}</i></button>`).join('');
+}
+function renderKpis(){
+  const live=all.filter(o=>o.status!=='ยกเลิก');
+  const paid=live.filter(o=>['ชำระแล้ว','จัดส่งแล้ว','รับสินค้าแล้ว'].includes(o.status)).length;
+  $('kOrders').textContent=live.length;
+  $('kShirts').textContent=live.filter(o=>o.status!=='สลิปไม่ถูกต้อง').reduce((s,o)=>s+(o.qty||0),0);
+  $('kPaid').textContent=paid;
+  $('kPaidPct').textContent=live.length?`ออเดอร์ · ${Math.round(paid/live.length*100)}%`:'ออเดอร์';
+  $('kWait').textContent=live.filter(o=>o.status==='รอตรวจสอบสลิป').length;
+}
+$('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; renderChips(); render(); });
+/* ค้นด้วยเบอร์: ถามเซิร์ฟเวอร์ว่าเบอร์นี้มีออเดอร์ไหนบ้าง (เบอร์ไม่ถูกส่งมาในรายชื่อ และไม่แสดงบนหน้า) */
+let phoneTimer, phoneSeq=0;
+$('q').addEventListener('input',()=>{
+  const q=$('q').value.trim(); clearTimeout(phoneTimer); phoneHits=null; $('phoneMsg').hidden=true;
+  if(!isPhone(q)){ render(); return; }
+  render();
+  const my=++phoneSeq;
+  phoneTimer=setTimeout(async()=>{
+    try{
+      const r=await fetch(API_URL+'?phone='+encodeURIComponent(q.replace(/\D/g,'')));
+      const j=await r.json(); if(my!==phoneSeq) return;
+      phoneHits=new Set(j.ok?(j.orders||[]).map(o=>o.orderNo):[]);
+      $('phoneMsg').textContent=phoneHits.size?`พบ ${phoneHits.size} ออเดอร์ของเบอร์นี้ (เบอร์มือถือไม่แสดงบนหน้าเพื่อความเป็นส่วนตัว)`:'ไม่พบออเดอร์ของเบอร์นี้';
+      $('phoneMsg').hidden=false;
+    }catch(e){ if(my!==phoneSeq) return; phoneHits=new Set(); $('phoneMsg').textContent='ค้นหาด้วยเบอร์ไม่สำเร็จ กรุณาลองใหม่'; $('phoneMsg').hidden=false; }
+    render();
+  },400);
+});
+
+async function load(){
+  try{
+    const r=await fetch(API_URL+'?list=1&t='+Date.now());
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error||'โหลดข้อมูลไม่สำเร็จ');
+    all=(j.orders||[]).slice().sort((a,b)=>{ const [ay,an]=a.no.split('-'), [by,bn]=b.no.split('-'); return ay===by?(+an)-(+bn):ay.localeCompare(by); });
+    $('err').hidden=true;
+    renderKpis(); renderChips(); render();
+    $('updated').textContent='อัปเดตล่าสุด '+new Date(j.updated||Date.now()).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.';
+  }catch(err){
+    $('err').textContent='โหลดรายชื่อไม่สำเร็จ ('+(err.message||err)+') กรุณารีเฟรชหน้าอีกครั้ง';
+    $('err').hidden=false;
+    if(!all.length) $('rows').innerHTML='';
+  }
+}
+load(); setInterval(load,REFRESH_MS);
+})();
+</script>
+</body>
+</html>

@@ -84,6 +84,7 @@ function doPost(e) {
 /** เช็กสถานะ: GET ?phone=0812345678 → ทุกออเดอร์ของเบอร์นี้ (ใหม่สุดก่อน) */
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.list) return json_(publicList_());
   const phone = String(p.phone || '').replace(/\D/g, '');
   if (!phone) return json_({ ok: true, service: 'jersey-preorder' });
   if (!/^0\d{8,9}$/.test(phone)) return json_({ ok: false, error: 'เบอร์โทรไม่ถูกต้อง' });
@@ -161,6 +162,55 @@ function fixItemsStatus() {
   const formulas = [];
   for (let r = 2; r <= last; r++) formulas.push([statusFormula_(r)]);
   sh.getRange(2, col, formulas.length, 1).setFormulas(formulas);
+}
+
+/* ===================== หน้าประกาศรายชื่อ (สาธารณะ) ===================== */
+/**
+ * GET ?list=1 → รายชื่อผู้สั่งทั้งหมดสำหรับหน้า orders.html
+ * ส่งออกเฉพาะ เลขออเดอร์ / ชื่อแบบย่อ (นามสกุลเหลืออักษรแรก) / จำนวนเสื้อแต่ละแบบ / การรับสินค้า / สถานะ
+ * ไม่ส่งเบอร์โทร ที่อยู่ สลิป หรือชื่อบนเสื้อ · แคชไว้ 60 วินาที
+ */
+function publicList_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('public_list_v1');
+  if (hit) return JSON.parse(hit);
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const rows = ss.getSheetByName(ORDERS_SHEET).getDataRange().getDisplayValues().slice(1).filter(r => r[0]);
+  const keyByName = {};
+  Object.keys(MODEL_NAMES).forEach(k => keyByName[MODEL_NAMES[k]] = k);
+  const models = {};
+  const itemsSh = ss.getSheetByName(ITEMS_SHEET);
+  if (itemsSh && itemsSh.getLastRow() > 1) {
+    itemsSh.getRange(2, 1, itemsSh.getLastRow() - 1, 3).getDisplayValues().forEach(r => {
+      if (!r[0]) return;
+      const k = keyByName[r[2]] || r[2];
+      models[r[0]] = models[r[0]] || {};
+      models[r[0]][k] = (models[r[0]][k] || 0) + 1;
+    });
+  }
+  const orders = rows.map(r => ({
+    no: r[0],
+    name: maskName_(r[3]),
+    items: models[r[0]] || {},
+    qty: Number(r[12]) || 0,
+    delivery: r[5],
+    status: r[2] || 'รอตรวจสอบสลิป'
+  }));
+  const out = { ok: true, updated: new Date().toISOString(), orders };
+  try { cache.put('public_list_v1', JSON.stringify(out), 60); } catch (err) {}
+  return out;
+}
+
+/** "สมชาย ใจดี" → "สมชาย ใ." · ชื่อคำเดียวยาว ๆ → ตัด 2 ตัวท้ายเป็น ** */
+function maskName_(full) {
+  const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '-';
+  if (parts.length === 1) {
+    const ch = Array.from(parts[0]);
+    return ch.length > 4 ? ch.slice(0, ch.length - 2).join('') + '**' : parts[0];
+  }
+  return parts[0] + ' ' + Array.from(parts[parts.length - 1])[0] + '.';
 }
 
 /** กันข้อความที่ขึ้นต้นด้วย = + - @ ไม่ให้ชีตตีความเป็นสูตร */
