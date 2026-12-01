@@ -148,15 +148,15 @@ h2{margin:0;font-family:Kanit,sans-serif;font-weight:600;font-size:18px}
   </section>
 
   <section class="kpis" aria-label="ภาพรวม">
-    <div class="kpi hl"><span>ออเดอร์ทั้งหมด</span><b id="kOrders">–</b><small>ไม่รวมที่ยกเลิก</small></div>
-    <div class="kpi"><span>เสื้อทั้งหมด</span><b id="kShirts">–</b><small>ตัว</small></div>
-    <div class="kpi"><span>ชำระเงินแล้ว</span><b id="kPaid">–</b><small id="kPaidPct">ออเดอร์</small></div>
-    <div class="kpi"><span>รอตรวจสอบสลิป</span><b id="kWait">–</b><small>ออเดอร์</small></div>
+    <div class="kpi hl"><span>ออเดอร์ที่ชำระแล้ว</span><b id="kOrders">–</b><small>ออเดอร์</small></div>
+    <div class="kpi"><span>เสื้อที่ชำระแล้ว</span><b id="kShirts">–</b><small>ตัว</small></div>
+    <div class="kpi"><span>จัดส่งแล้ว</span><b id="kShip">–</b><small>ออเดอร์</small></div>
+    <div class="kpi"><span>รับสินค้าแล้ว</span><b id="kGot">–</b><small>ออเดอร์</small></div>
   </section>
 
   <section aria-labelledby="lsTitle" style="display:flex;flex-direction:column;gap:12px">
     <div class="foot">
-      <h2 id="lsTitle">รายชื่อทั้งหมด <span class="muted" id="shown"></span></h2>
+      <h2 id="lsTitle">รายชื่อผู้ชำระเงินแล้ว <span class="muted" id="shown"></span></h2>
       <span class="muted" id="updated"></span>
     </div>
     <div class="toolbar">
@@ -172,7 +172,7 @@ h2{margin:0;font-family:Kanit,sans-serif;font-weight:600;font-size:18px}
       <div class="lh" role="row"><span role="columnheader">เลขออเดอร์</span><span role="columnheader">ชื่อ</span><span role="columnheader">เสื้อ</span><span role="columnheader">รับสินค้า</span><span role="columnheader">สถานะ</span></div>
       <div id="rows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     </div>
-    <p class="muted" style="margin:0">ชื่อแสดงแบบย่อ และไม่แสดงเบอร์มือถือเพื่อความเป็นส่วนตัว · ดูรายละเอียดออเดอร์ของตัวเองได้ที่ <a href="./#status" style="color:var(--red-text)">เช็กสถานะ</a> ด้วยเบอร์มือถือที่ใช้สั่ง</p>
+    <p class="muted" style="margin:0">แสดงเฉพาะออเดอร์ที่ตรวจสอบการชำระเงินแล้ว · ชื่อแสดงแบบย่อ และไม่แสดงเบอร์มือถือเพื่อความเป็นส่วนตัว · ดูรายละเอียดออเดอร์ของตัวเองได้ที่ <a href="./#status" style="color:var(--red-text)">เช็กสถานะ</a> ด้วยเบอร์มือถือที่ใช้สั่ง</p>
   </section>
 </main>
 
@@ -193,7 +193,8 @@ const REFRESH_MS = 60000;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STATUS_ORDER=['รอตรวจสอบสลิป','ชำระแล้ว','จัดส่งแล้ว','รับสินค้าแล้ว','สลิปไม่ถูกต้อง','ยกเลิก'];
+const STATUS_ORDER=['ชำระแล้ว','จัดส่งแล้ว','รับสินค้าแล้ว'];
+const PAID=new Set(STATUS_ORDER); // แสดงเฉพาะออเดอร์ที่ชำระเงินแล้ว
 const badgeClass=st=>st==='ชำระแล้ว'?'ok':(st==='จัดส่งแล้ว'||st==='รับสินค้าแล้ว')?'ship':(st==='สลิปไม่ถูกต้อง'||st==='ยกเลิก')?'bad':'';
 const MODEL_LABEL={FANCLUB:'FANCLUB',PLAYER:'PLAYER',GOALKEEPER:'GOALKEEPER'};
 
@@ -224,13 +225,10 @@ function renderChips(){
   $('chips').innerHTML=keys.map(k=>`<button type="button" data-f="${esc(k)}" aria-pressed="${k===filter}">${esc(k)} <i>${k==='ทั้งหมด'?all.length:counts[k]}</i></button>`).join('');
 }
 function renderKpis(){
-  const live=all.filter(o=>o.status!=='ยกเลิก');
-  const paid=live.filter(o=>['ชำระแล้ว','จัดส่งแล้ว','รับสินค้าแล้ว'].includes(o.status)).length;
-  $('kOrders').textContent=live.length;
-  $('kShirts').textContent=live.filter(o=>o.status!=='สลิปไม่ถูกต้อง').reduce((s,o)=>s+(o.qty||0),0);
-  $('kPaid').textContent=paid;
-  $('kPaidPct').textContent=live.length?`ออเดอร์ · ${Math.round(paid/live.length*100)}%`:'ออเดอร์';
-  $('kWait').textContent=live.filter(o=>o.status==='รอตรวจสอบสลิป').length;
+  $('kOrders').textContent=all.length;
+  $('kShirts').textContent=all.reduce((s,o)=>s+(o.qty||0),0);
+  $('kShip').textContent=all.filter(o=>o.status==='จัดส่งแล้ว').length;
+  $('kGot').textContent=all.filter(o=>o.status==='รับสินค้าแล้ว').length;
 }
 $('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; renderChips(); render(); });
 /* ค้นด้วยเบอร์: ถามเซิร์ฟเวอร์ว่าเบอร์นี้มีออเดอร์ไหนบ้าง (เบอร์ไม่ถูกส่งมาในรายชื่อ และไม่แสดงบนหน้า) */
@@ -244,8 +242,14 @@ $('q').addEventListener('input',()=>{
     try{
       const r=await fetch(API_URL+'?phone='+encodeURIComponent(q.replace(/\D/g,'')));
       const j=await r.json(); if(my!==phoneSeq) return;
-      phoneHits=new Set(j.ok?(j.orders||[]).map(o=>o.orderNo):[]);
-      $('phoneMsg').textContent=phoneHits.size?`พบ ${phoneHits.size} ออเดอร์ของเบอร์นี้ (เบอร์มือถือไม่แสดงบนหน้าเพื่อความเป็นส่วนตัว)`:'ไม่พบออเดอร์ของเบอร์นี้';
+      const found=j.ok?(j.orders||[]):[];
+      const paid=found.filter(o=>PAID.has(o.status));
+      phoneHits=new Set(paid.map(o=>o.orderNo));
+      const wait=found.length-paid.length;
+      $('phoneMsg').innerHTML=!found.length?'ไม่พบออเดอร์ของเบอร์นี้'
+        : (paid.length?`พบ ${paid.length} ออเดอร์ที่ชำระแล้วของเบอร์นี้`:'ยังไม่มีออเดอร์ที่ชำระแล้วของเบอร์นี้')
+          + (wait?` · อีก ${wait} ออเดอร์ยังไม่อยู่ในรายชื่อ (รอตรวจสอบการชำระเงิน) <a href="./#status" style="color:var(--red-text)">เช็กสถานะ</a>`:'')
+          + ' · เบอร์มือถือไม่แสดงบนหน้าเพื่อความเป็นส่วนตัว';
       $('phoneMsg').hidden=false;
     }catch(e){ if(my!==phoneSeq) return; phoneHits=new Set(); $('phoneMsg').textContent='ค้นหาด้วยเบอร์ไม่สำเร็จ กรุณาลองใหม่'; $('phoneMsg').hidden=false; }
     render();
@@ -258,7 +262,7 @@ async function load(){
     const j=await r.json();
     if(!j.ok) throw new Error(j.error||'โหลดข้อมูลไม่สำเร็จ');
     if(!Array.isArray(j.orders)) throw new Error('ระบบหลังบ้าน (Apps Script) ยังไม่ได้อัปเดตเป็นเวอร์ชันที่รองรับหน้ารายชื่อ');
-    all=(j.orders||[]).slice().sort((a,b)=>{ const [ay,an]=a.no.split('-'), [by,bn]=b.no.split('-'); return ay===by?(+an)-(+bn):ay.localeCompare(by); });
+    all=(j.orders||[]).filter(o=>PAID.has(o.status)).sort((a,b)=>{ const [ay,an]=a.no.split('-'), [by,bn]=b.no.split('-'); return ay===by?(+an)-(+bn):ay.localeCompare(by); });
     $('err').hidden=true;
     renderKpis(); renderChips(); render();
     $('updated').textContent='อัปเดตล่าสุด '+new Date(j.updated||Date.now()).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.';
