@@ -28,6 +28,14 @@ const ORDER_HEADERS = ['เลขออเดอร์','วันเวลา',
 const ITEM_HEADERS = ['เลขออเดอร์','ลำดับ','แบบ','ไซซ์','ชื่อบนเสื้อ','หมายเลข','ราคา','ชื่อผู้สั่ง','การรับสินค้า','สถานะ'];
 const STATUS_COL = 3; // คอลัมน์ "สถานะ" ในชีต Orders
 
+/** รันครั้งเดียว: เพิ่มตัวเลือกสถานะ (เช่น "กำลังผลิต") ในช่องสถานะของชีต Orders โดยไม่แตะข้อมูลอื่น */
+function updateStatusOptions() {
+  const orders = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ORDERS_SHEET);
+  const rule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(['รอตรวจสอบสลิป','ชำระแล้ว','กำลังผลิต','สลิปไม่ถูกต้อง','จัดส่งแล้ว','รับสินค้าแล้ว','ยกเลิก'], true).build();
+  orders.getRange(2, STATUS_COL, orders.getMaxRows() - 1, 1).setDataValidation(rule);
+}
+
 /** รันครั้งเดียวตอนตั้งค่า: สร้างชีตและหัวตาราง */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -39,7 +47,7 @@ function setup() {
   // ช่องสถานะให้เลือกจากรายการ
   const orders = ss.getSheetByName(ORDERS_SHEET);
   const rule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['รอตรวจสอบสลิป','ชำระแล้ว','สลิปไม่ถูกต้อง','จัดส่งแล้ว','รับสินค้าแล้ว','ยกเลิก'], true).build();
+    .requireValueInList(['รอตรวจสอบสลิป','ชำระแล้ว','กำลังผลิต','สลิปไม่ถูกต้อง','จัดส่งแล้ว','รับสินค้าแล้ว','ยกเลิก'], true).build();
   orders.getRange(2, STATUS_COL, orders.getMaxRows() - 1, 1).setDataValidation(rule);
   DriveApp.getFolderById(SLIP_FOLDER_ID); // เช็กว่า ID โฟลเดอร์ถูกต้อง และขอสิทธิ์ Drive
 }
@@ -170,11 +178,11 @@ function fixItemsStatus() {
  * เฉพาะออเดอร์ที่ชำระแล้ว · ส่งออกเฉพาะ เลขออเดอร์ / ชื่อแบบย่อ (นามสกุลเหลืออักษรแรก) / จำนวนเสื้อแต่ละแบบ / การรับสินค้า / สถานะ
  * ไม่ส่งเบอร์โทร ที่อยู่ สลิป หรือชื่อบนเสื้อ · แคชไว้ 60 วินาที
  */
-const PAID_PUBLIC = ['ชำระแล้ว', 'จัดส่งแล้ว', 'รับสินค้าแล้ว'];
+const PAID_PUBLIC = ['ชำระแล้ว', 'กำลังผลิต', 'จัดส่งแล้ว', 'รับสินค้าแล้ว'];
 
 function publicList_() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('public_list_v2');
+  const hit = cache.get('public_list_v3');
   if (hit) return JSON.parse(hit);
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -201,7 +209,7 @@ function publicList_() {
     status: r[2] || 'รอตรวจสอบสลิป'
   }));
   const out = { ok: true, updated: new Date().toISOString(), orders };
-  try { cache.put('public_list_v2', JSON.stringify(out), 60); } catch (err) {}
+  try { cache.put('public_list_v3', JSON.stringify(out), 60); } catch (err) {}
   return out;
 }
 
