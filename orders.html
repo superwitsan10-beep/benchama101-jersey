@@ -257,6 +257,7 @@ async function load(){
     const r=await fetch(API_URL+'?list=1&t='+Date.now());
     const j=await r.json();
     if(!j.ok) throw new Error(j.error||'โหลดข้อมูลไม่สำเร็จ');
+    if(!Array.isArray(j.orders)) throw new Error('ระบบหลังบ้าน (Apps Script) ยังไม่ได้อัปเดตเป็นเวอร์ชันที่รองรับหน้ารายชื่อ');
     all=(j.orders||[]).slice().sort((a,b)=>{ const [ay,an]=a.no.split('-'), [by,bn]=b.no.split('-'); return ay===by?(+an)-(+bn):ay.localeCompare(by); });
     $('err').hidden=true;
     renderKpis(); renderChips(); render();
