@@ -19,8 +19,11 @@ const SIZES = ['SS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL'];
 const SHIP_FEE = 50;
 
 // ปิดรับพรีออเดอร์: true = ไม่รับออเดอร์ใหม่ทันที · หลังเวลานี้ไม่รับออเดอร์ใหม่เช่นกัน (เวลาไทย)
-const ORDERS_CLOSED = true;
-const ORDER_DEADLINE = '2026-11-30T23:59:59+07:00';
+const ORDERS_CLOSED = false;
+const ORDER_DEADLINE = '2026-12-19T20:00:00+07:00';
+// รอบนี้: แบบที่รับ และรับที่งานเท่านั้น
+const ORDERABLE_MODELS = ['FANCLUB'];
+const PICKUP_ONLY = true;
 
 const ORDERS_SHEET = 'Orders';
 const ITEMS_SHEET = 'Items';
@@ -119,6 +122,7 @@ function validate_(d) {
   const items = d.items.map(it => {
     const key = String(it.modelKey || '').toUpperCase();
     if (!PRICES[key]) throw new Error('แบบเสื้อไม่ถูกต้อง');
+    if (ORDERABLE_MODELS.indexOf(key) === -1) throw new Error(MODEL_NAMES[key] + ' ปิดรับแล้ว (รอบนี้สั่งได้เฉพาะ ' + ORDERABLE_MODELS.join(', ') + ')');
     if (SIZES.indexOf(it.size) === -1) throw new Error('ไซซ์ไม่ถูกต้อง');
     const number = String(it.number == null ? '' : it.number).trim();
     if (number !== '' && !/^\d{1,3}$/.test(number)) throw new Error('หมายเลขต้องอยู่ระหว่าง 0–999');
@@ -126,6 +130,7 @@ function validate_(d) {
   });
 
   const ship = d.delivery === 'ship';
+  if (ship && PICKUP_ONLY) throw new Error('รอบนี้รับสินค้าที่งานเท่านั้น');
   const a = d.address || {};
   const address = ship
     ? { address: String(a.address || '').trim(), district: String(a.district || '').trim(), province: String(a.province || '').trim(), zip: String(a.zip || '').trim() }
