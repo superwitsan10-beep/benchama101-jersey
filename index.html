@@ -165,6 +165,9 @@ select.in option{background:#18181C}
 @media (max-width:430px){.cd-l span{display:none}}
 @media (max-width:370px){.cd-t div{min-width:36px}.cd-t b{font-size:16px}}
 @media (min-width:920px){.cd{flex-direction:column;align-items:stretch;gap:10px;padding:14px}.cd-t{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cd-t div{padding:8px 2px 6px}.cd-t b{font-size:24px}}
+.model.locked,.method.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.model.locked:hover{border-color:var(--line2)}
+.model .lk{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--muted)}
 .closed-card{gap:14px}
 .closed-ic{width:52px;height:52px;border-radius:16px;background:#3F3F46;display:grid;place-items:center}
 .tag.off i{background:#71717A;box-shadow:0 0 0 3px rgba(113,113,122,.25)}
@@ -620,21 +623,25 @@ details pre{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.4)
    id: เปลี่ยนทุกครั้งที่แก้ข้อความ คนที่เคยกด "รับทราบ" จะได้เห็นประกาศใหม่ */
 const ANNOUNCE = {
   enabled: true,
-  id: '2026-11-b',
-  title: 'เปิดพรีออเดอร์เสื้อ BENCHAMA101 2026/27',
+  id: '2026-12-19-round2',
+  title: 'เปิดพรีออเดอร์รอบพิเศษ ถึงวันนี้ 20:00 น.',
   lines: [
-    ['ปิดรับพรีออเดอร์', '30 พฤศจิกายน 2569'],
-    ['จัดส่งเสื้อ', '22–23 ธันวาคม 2569'],
-    ['รับที่งาน', '26 ธันวาคม 2569\nสนามฟุตบอลกรีนฟิลด์ สปอร์ตคลับ']
+    ['ปิดรับ', '19 ธันวาคม 2569 · 20:00 น.'],
+    ['แบบที่เปิดรับ', 'FANCLUB JERSEY เท่านั้น'],
+    ['รับสินค้า', 'รับที่งานเท่านั้น\n26 ธันวาคม 2569 · สนามฟุตบอลกรีนฟิลด์ สปอร์ตคลับ']
   ],
-  note: 'โอนเงินแล้วแนบสลิปในขั้นตอนชำระเงิน · เช็กสถานะออเดอร์ได้ด้วยเบอร์มือถือที่มุมขวาบน',
+  note: 'PLAYER และ GOALKEEPER ปิดรับแล้ว · รอบนี้งดจัดส่งทางไปรษณีย์ · โอนเงินแล้วแนบสลิปในขั้นตอนชำระเงิน',
   button: 'รับทราบ'
 };
 /* ===== เวลาปิดรับพรีออเดอร์ (นับถอยหลัง) — เวลาไทย ===== */
-const DEADLINE = '2026-11-30T23:59:59+07:00';
+const DEADLINE = '2026-12-19T20:00:00+07:00';
+/* ===== รอบนี้: แบบที่สั่งได้ และวิธีรับสินค้า ===== */
+const ORDERABLE_MODELS = ['FANCLUB'];   // แบบอื่นจะถูกล็อก
+const PICKUP_ONLY = true;               // true = รับที่งานเท่านั้น (ปิดตัวเลือกจัดส่ง)
+const canOrder = k => ORDERABLE_MODELS.indexOf(k) !== -1;
 /* ===== ปิดรับพรีออเดอร์ =====
    true = ปิดรับทันที (สั่งซื้อไม่ได้ เช็กสถานะได้ปกติ) · false = เปิดรับจนถึง DEADLINE แล้วปิดเอง */
-const ORDERS_CLOSED = true;
+const ORDERS_CLOSED = false;
 const CLOSED_ANNOUNCE = {
   enabled: true,
   id: '2026-12-closed',
@@ -668,7 +675,7 @@ const DISTRICTS = {
 const $ = (id)=>document.getElementById(id);
 const baht = (n)=>'฿'+n.toLocaleString('th-TH');
 let uid = 0;
-const newItem = (model)=>({id:++uid, model:model||'FANCLUB', size:'', name:'', number:''});
+const newItem = (model)=>({id:++uid, model:(model&&canOrder(model))?model:ORDERABLE_MODELS[0], size:'', name:'', number:''});
 const localOrders = []; // โหมดเดโม: ออเดอร์ที่สั่งในหน้านี้
 const state = { step:1, items:[newItem()], method:'pickup', slip:null, slipName:'', order:null, hero:'FANCLUB', face:'front' };
 
@@ -725,7 +732,7 @@ function setFace(f){
   document.querySelectorAll('[data-face]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.face===f));
   paintHero();
 }
-document.querySelectorAll('[data-hero]').forEach(b=>b.addEventListener('click',()=>setHero(b.dataset.hero)));
+document.querySelectorAll('[data-hero]').forEach(b=>{ if(!canOrder(b.dataset.hero)){ const sp=b.querySelector('span'); if(sp) sp.textContent='ปิดรับแล้ว'; } b.addEventListener('click',()=>setHero(b.dataset.hero)); });
 document.querySelectorAll('[data-face]').forEach(b=>b.addEventListener('click',()=>setFace(b.dataset.face)));
 $('stage').addEventListener('click',()=>openLb(state.hero,state.face));
 
@@ -740,7 +747,9 @@ function renderItems(){
       </div>
       <div class="field"><span class="lbl">แบบเสื้อ</span>
         <div class="models">
-          ${Object.keys(MODELS).map(k=>`<button type="button" class="model" data-act="model" data-v="${k}" aria-pressed="${it.model===k}"><img src="${MODELS[k].img}" alt=""><span style="display:flex;flex-direction:column"><b>${k}</b><span>${baht(MODELS[k].price)}</span></span></button>`).join('')}
+          ${Object.keys(MODELS).map(k=>canOrder(k)
+            ? `<button type="button" class="model" data-act="model" data-v="${k}" aria-pressed="${it.model===k}"><img src="${MODELS[k].img}" alt=""><span style="display:flex;flex-direction:column"><b>${k}</b><span>${baht(MODELS[k].price)}</span></span></button>`
+            : `<button type="button" class="model locked" disabled aria-label="${k} ปิดรับแล้ว"><img src="${MODELS[k].img}" alt=""><span style="display:flex;flex-direction:column"><b>${k}</b><span class="lk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>ปิดรับแล้ว</span></span></button>`).join('')}
         </div>
       </div>
       <div class="field"><div class="sizehead"><span class="lbl">ขนาด <span class="req">*</span></span><button type="button" class="linkbtn" data-act="sizechart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg>ตารางไซซ์</button></div>
@@ -775,7 +784,7 @@ $('items').addEventListener('click',e=>{
   const f=findItem(b); if(!f) return;
   const act=b.dataset.act;
   if(act==='remove'){ state.items=state.items.filter(i=>i!==f.it); renderItems(); return; }
-  if(act==='model'){ f.it.model=b.dataset.v; f.card.querySelectorAll('[data-act="model"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===f.it.model)); refreshSub(f); return; }
+  if(act==='model'){ if(!canOrder(b.dataset.v)) return; f.it.model=b.dataset.v; f.card.querySelectorAll('[data-act="model"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===f.it.model)); refreshSub(f); return; }
   if(act==='size'){ f.it.size=b.dataset.v;
     f.card.querySelectorAll('[data-act="size"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===f.it.size));
     f.card.querySelector('[data-err="size"]').textContent=''; f.card.querySelector('[data-sizeinfo]').innerHTML=sizeInfoHTML(f.it.size); refreshSub(f); }
@@ -827,7 +836,9 @@ provSel.addEventListener('change',()=>{
     sel.hidden=false; txt.hidden=true; sel.disabled=true; sel.innerHTML='<option value="">เลือกอำเภอ</option>';
   }
 });
+if(PICKUP_ONLY){ const sb=document.querySelector('.method[data-method="ship"]'); sb.disabled=true; sb.classList.add('locked'); sb.querySelector('small').textContent='รอบนี้งดจัดส่ง'; }
 document.querySelectorAll('.method').forEach(b=>b.addEventListener('click',()=>{
+  if(b.disabled || (PICKUP_ONLY && b.dataset.method==='ship')) return;
   state.method=b.dataset.method;
   document.querySelectorAll('.method').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $('addrBox').hidden = state.method!=='ship';
