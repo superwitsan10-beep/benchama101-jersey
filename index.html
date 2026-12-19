@@ -168,6 +168,11 @@ select.in option{background:#18181C}
 .model.locked,.method.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
 .model.locked:hover{border-color:var(--line2)}
 .model .lk{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--muted)}
+.seg2{min-height:58px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;color:var(--soft);transition:all .2s var(--ease)}
+.seg2 b{font-size:14.5px;font-weight:600;color:var(--text)}
+.seg2 span{font-size:12px;color:var(--muted)}
+.seg2[aria-pressed="true"]{border-color:var(--red-hi);background:var(--red-tint);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px var(--red-hi)}
+.printbox{display:flex;flex-direction:column;gap:18px}
 .closed-card{gap:14px}
 .closed-ic{width:52px;height:52px;border-radius:16px;background:#3F3F46;display:grid;place-items:center}
 .tag.off i{background:#71717A;box-shadow:0 0 0 3px rgba(113,113,122,.25)}
@@ -675,7 +680,7 @@ const DISTRICTS = {
 const $ = (id)=>document.getElementById(id);
 const baht = (n)=>'฿'+n.toLocaleString('th-TH');
 let uid = 0;
-const newItem = (model)=>({id:++uid, model:(model&&canOrder(model))?model:ORDERABLE_MODELS[0], size:'', name:'', number:''});
+const newItem = (model)=>({id:++uid, model:(model&&canOrder(model))?model:ORDERABLE_MODELS[0], size:'', name:'', number:'', print:false});
 const localOrders = []; // โหมดเดโม: ออเดอร์ที่สั่งในหน้านี้
 const state = { step:1, items:[newItem()], method:'pickup', slip:null, slipName:'', order:null, hero:'FANCLUB', face:'front' };
 
@@ -683,7 +688,7 @@ function subtotal(){ return state.items.reduce((s,it)=>s+MODELS[it.model].price,
 function shipFee(){ return state.method==='ship'?SHIP_FEE:0; }
 function grand(){ return subtotal()+shipFee(); }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function itemSub(it){ return [it.size||'ยังไม่เลือกไซซ์', it.name||null, it.number!==''?('#'+it.number):null].filter(Boolean).join(' · '); }
+function itemSub(it){ if(!it.print) return [it.size||'ยังไม่เลือกไซซ์','ไม่สกรีน'].join(' · '); return [it.size||'ยังไม่เลือกไซซ์', it.name||null, it.number!==''?('#'+it.number):null].filter(Boolean).join(' · '); }
 function linesHTML(withShip){
   return state.items.map((it,i)=>`<div class="ln"><span>${i+1}. ${it.model} · ${esc(itemSub(it))}</span><span>${baht(MODELS[it.model].price)}</span></div>`).join('')
     + (withShip && state.method==='ship' ? `<div class="ln"><span>ค่าจัดส่ง</span><span>${baht(SHIP_FEE)}</span></div>` : '');
@@ -757,6 +762,13 @@ function renderItems(){
         <div class="sizeinfo" data-sizeinfo>${sizeInfoHTML(it.size)}</div>
         <div class="err" data-err="size"></div>
       </div>
+      <div class="field"><span class="lbl">สกรีนชื่อ / หมายเลขด้านหลัง</span>
+        <div class="g2 printopt" style="gap:8px">
+          <button type="button" class="seg2" data-act="print" data-v="0" aria-pressed="${!it.print}"><b>ไม่สกรีน</b><span>เสื้อเปล่า</span></button>
+          <button type="button" class="seg2" data-act="print" data-v="1" aria-pressed="${!!it.print}"><b>สกรีนชื่อ / เบอร์</b><span>ไม่มีค่าใช้จ่ายเพิ่ม</span></button>
+        </div>
+      </div>
+      <div class="printbox" data-printbox ${it.print?'':'hidden'}>
       <div class="namenum">
         <div class="field"><label class="lbl" for="nm${it.id}">ชื่อบนเสื้อ <span class="opt">(ถ้ามี)</span></label>
           <input class="in" id="nm${it.id}" data-act="name" value="${esc(it.name)}" placeholder="เช่น SUPAWIT หรือ ศุภวิชญ์" maxlength="20" autocomplete="off" spellcheck="false"></div>
@@ -768,6 +780,7 @@ function renderItems(){
       <div class="preview" aria-label="ตัวอย่างสกรีนด้านหลัง">
         <div style="min-width:0;display:flex;flex-direction:column;gap:2px"><span class="pl">ตัวอย่างสกรีนด้านหลัง</span><span class="pn ${it.name?'':'empty'}" data-pn>${esc(it.name||'YOUR NAME')}</span></div>
         <span class="pnum ${it.number!==''?'':'empty'}" data-pnum>${esc(it.number!==''?it.number:'00')}</span>
+      </div>
       </div>
     </div>`).join('');
   renderS1Total();
@@ -789,6 +802,17 @@ $('items').addEventListener('click',e=>{
     f.card.querySelectorAll('[data-act="size"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===f.it.size));
     f.card.querySelector('[data-err="size"]').textContent=''; f.card.querySelector('[data-sizeinfo]').innerHTML=sizeInfoHTML(f.it.size); refreshSub(f); }
   if(act==='sizechart'){ openSizeChart(f.it.size, b); }
+  if(act==='print'){
+    f.it.print = b.dataset.v==='1';
+    f.card.querySelectorAll('[data-act="print"]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.v===(f.it.print?'1':'0')));
+    f.card.querySelector('[data-printbox]').hidden=!f.it.print;
+    if(!f.it.print){ f.it.name=''; f.it.number=''; f.card.querySelectorAll('[data-act="name"],[data-act="number"]').forEach(i=>i.value='');
+      const pn=f.card.querySelector('[data-pn]'); pn.textContent='YOUR NAME'; pn.classList.add('empty');
+      const pm=f.card.querySelector('[data-pnum]'); pm.textContent='00'; pm.classList.add('empty');
+      f.card.querySelector('[data-err="number"]').textContent=''; }
+    else { const i=f.card.querySelector('[data-act="name"]'); if(i) setTimeout(()=>i.focus(),50); }
+    refreshSub(f);
+  }
 });
 $('items').addEventListener('input',e=>{
   const t=e.target; const f=findItem(t); if(!f) return;
@@ -815,9 +839,10 @@ $('to2').addEventListener('click',()=>{
   [...$('items').children].forEach(card=>{
     const it=state.items.find(i=>i.id==card.dataset.id);
     if(!it.size){ card.querySelector('[data-err="size"]').textContent='กรุณาเลือกขนาดเสื้อ'; firstBad=firstBad||card; }
+    if(it.print && !it.name && it.number===''){ card.querySelector('[data-err="number"]').textContent='เลือก "สกรีนชื่อ / เบอร์" แล้ว กรุณาใส่ชื่อหรือหมายเลข หรือเปลี่ยนเป็น "ไม่สกรีน"'; firstBad=firstBad||card; }
     if(it.number!=='' && !(+it.number>=0 && +it.number<=999)){ card.querySelector('[data-err="number"]').textContent='หมายเลขต้องอยู่ระหว่าง 0–999'; firstBad=firstBad||card; }
   });
-  if(firstBad){ firstBad.scrollIntoView({behavior:'smooth',block:'center'}); toast('กรุณาเลือกไซซ์ให้ครบทุกตัว'); return; }
+  if(firstBad){ firstBad.scrollIntoView({behavior:'smooth',block:'center'}); toast('กรุณาตรวจสอบข้อมูลเสื้อให้ครบ'); return; }
   go(2);
 });
 
